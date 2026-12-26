@@ -1,4 +1,4 @@
-name: BLAS probe
+name: Minimum versions on many machines
 on:
   push:
     branches: [numpy-minimum]
@@ -10,36 +10,13 @@ jobs:
       matrix:
         n: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]
     steps:
+      - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
         with:
           python-version: "3.10"
-          ignore-empty-workdir: true
+      - run: uv venv
+      - run: uv pip install --resolution lowest-direct -e . --group test
       - run: |
-          cat > probe.py <<'P'
-          import os, numpy as np
-          from threadpoolctl import threadpool_info
-          rng = np.random.default_rng(0)
-          bad = 0; worst = 0.0
-          for _ in range(300):
-              n = int(rng.integers(3, 60))
-              d = np.diff(np.eye(n), 2, axis=0)
-              a = np.eye(n) + 400 * d.T @ d
-              # reference without BLAS: explicit sums, longdouble products
-              dl = np.diff(np.eye(n), 2, axis=0).astype(np.longdouble)
-              al = np.eye(n) + 400 * np.array([[sum(dl[:, i] * dl[:, j]) for j in range(n)] for i in range(n)])
-              b = rng.normal(size=(n, 152))
-              x = np.linalg.solve(al.astype(float), b)
-              r = np.abs(np.asarray(al, dtype=np.longdouble).dot(x.astype(np.longdouble)) - b).max()
-              r = max(float(r), float(np.abs(a - al).max()))
-              worst = max(worst, r); bad += r > 1e-6
-          i = [t for t in threadpool_info() if t["internal_api"] == "openblas"]
-          print("RESULT", np.__version__, i[0]["version"], i[0]["architecture"], "core=" + os.environ.get("OPENBLAS_CORETYPE", "auto"), "bad", bad, "worst %.1e" % worst)
-          P
-          cpu="$(grep -m1 'model name' /proc/cpuinfo | cut -d: -f2)"
-          echo "CPU $cpu avx512=$(grep -c -m1 avx512f /proc/cpuinfo) bf16=$(grep -c -m1 avx512_bf16 /proc/cpuinfo)"
-          for v in 1.23.0 1.23.1 1.23.2 1.23.3 1.23.4 1.23.5 1.24.0 1.24.4 1.25.2 1.26.4; do
-            uv run -q --no-project --with numpy==$v --with threadpoolctl python probe.py || echo "RESULT $v crashed"
-          done
-          for c in Haswell SkylakeX Cooperlake; do
-            OPENBLAS_CORETYPE=$c uv run -q --no-project --with numpy==1.23.0 --with threadpoolctl python probe.py || echo "RESULT 1.23.0 $c crashed"
-          done
+          uv pip list | grep -E "^numpy "
+          grep -m1 "model name" /proc/cpuinfo
+      - run: .venv/bin/python -m pytest -q
