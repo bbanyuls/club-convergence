@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-26
+
 ### Changed
 - The results now match version 2.2.6 of the R package ConvergenceClubs. By default the core group is the candidate group with the largest t, as in Phillips and Sul (2007), instead of the largest |t|. **Clubs can change** in panels where a candidate group has a negative t-statistic larger in size than the positive ones. The clubs of the bundled GDP data do not change. `find_clubs(data, core_rule="max_abs_t")` or `--core-rule max_abs_t` gives the previous clubs.
 
