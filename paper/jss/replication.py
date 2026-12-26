@@ -1,6 +1,6 @@
 """Replicates the results of the manuscript.
 
-    pip install "convergence-clubs[plot]==0.2.0"
+    pip install "convergence-clubs[plot]==0.2.1"
     python replication.py
 
 It prints the tables the manuscript quotes, writes the four figures to figures/, and stops
