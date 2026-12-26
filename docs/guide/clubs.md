@@ -90,7 +90,7 @@ Phillips and Sul (2007) suggest raising `c*` in that case, which is what
 ## R and Stata conventions
 
 The two established implementations, the R package ConvergenceClubs and the Stata package
-`psecta` (Du, 2018), can give different clubs on the same data. Reading both sources shows
+`psecta` (Du, 2017), can give different clubs on the same data. Reading both sources shows
 why:
 
 | | `convention="R"` (default) | `convention="Stata"` |

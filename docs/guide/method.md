@@ -2,7 +2,7 @@
 
 What `find_clubs` and `.merge()` compute, step by step: the log t test of Phillips and Sul
 (2007), the clustering algorithm that uses it, and the merging of clubs (Phillips and Sul,
-2009; von Lyncker and Thoennissen, 2017).
+2009; von Lyncker and Thoennessen, 2017).
 
 [← Back to the README](../README.md)
 

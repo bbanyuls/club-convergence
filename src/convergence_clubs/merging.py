@@ -1,4 +1,4 @@
-"""Club merging (Phillips and Sul, 2009; von Lyncker and Thoennissen, 2017)."""
+"""Club merging (Phillips and Sul, 2009; von Lyncker and Thoennessen, 2017)."""
 
 from __future__ import annotations
 
@@ -86,7 +86,7 @@ def merge_clubs(
 
     ``method="PS"`` (Phillips and Sul, 2009) grows each club with the
     following ones as long as the merged group passes the log t test.
-    ``method="vLT"`` (von Lyncker and Thoennissen, 2017) also requires the
+    ``method="vLT"`` (von Lyncker and Thoennessen, 2017) also requires the
     t-statistic of the merge to beat the one of merging the next two clubs.
 
     Parameters
@@ -101,7 +101,7 @@ def merge_clubs(
     merge_divergent
         Also try to assign divergent units to the new clubs.
     divergent_method
-        ``"pairwise"`` (von Lyncker and Thoennissen, 2017; the R package):
+        ``"pairwise"`` (von Lyncker and Thoennessen, 2017; the R package):
         see :func:`merge_divergent`. ``"last_club"`` (the ``mdiv`` option of
         Stata's ``imergeclub``): all divergent units join the last club if
         they converge together with it.
@@ -154,7 +154,7 @@ def merge_divergent(
     joint_first: bool = False,
     time_trim: float | None = None,
 ) -> ConvergenceClubs:
-    """Assign divergent units to clubs (von Lyncker and Thoennissen, 2017).
+    """Assign divergent units to clubs (von Lyncker and Thoennessen, 2017).
 
     Repeatedly tests every (club, divergent unit) pair and adds the unit with
     the highest t-statistic to its club, as long as that t-statistic is above
@@ -162,7 +162,7 @@ def merge_divergent(
 
     With ``joint_first=True`` the divergent units are first tested all
     together and, if they converge (t > ``estar``), form a new club. This is
-    step 1 of the procedure as described by von Lyncker and Thoennissen
+    step 1 of the procedure as described by von Lyncker and Thoennessen
     (2017); the R package skips it, so it is off by default.
     """
     time_trim = result.time_trim if time_trim is None else time_trim

@@ -12,20 +12,24 @@
   and the log $t$ test and clustering algorithm of Phillips and Sul identify these
   convergence clubs. The method is available in \proglang{R} as \pkg{ConvergenceClubs} and
   in \proglang{Stata} as \pkg{psecta}, but not in \proglang{Python}. \pkg{convergence-clubs}
-  implements it with \pkg{numpy} and \pkg{pandas}, reproduces the \proglang{R} results to
-  within $10^{-8}$, and reproduces the \proglang{Stata} classifications of eight published
-  panels. Because the clubs the algorithm finds depend on several settings, the package also
+  implements it with \pkg{NumPy} and \pkg{pandas}, reproduces the \proglang{R} results on four
+  test panels to within a relative tolerance of $10^{-8}$, and reproduces the \proglang{Stata}
+  classifications of eight published panels. Because the clubs the algorithm finds depend on several settings, the package also
   quantifies that dependence, through sensitivity analysis, bootstrap confidence in each
   membership and clubs estimated over rolling windows. This article describes the method,
   the design of the package and the checks of its correctness, and illustrates its use on
-  a panel of GDP for 152 countries.
+  a panel of gross domestic product (GDP) per capita for 152 countries.
 }
 
 \Keywords{club convergence, log $t$ test, Phillips--Sul, economic growth, \proglang{Python}}
 \Plainkeywords{club convergence, log t test, Phillips-Sul, economic growth, Python}
 
 \usepackage{graphicx}
+\usepackage{array}
 \usepackage{booktabs}
+\usepackage{needspace}
+\widowpenalty=10000
+\clubpenalty=10000
 \graphicspath{{figures/}}
 
 \Address{
@@ -47,22 +51,23 @@ long-run level, and tests whether the cross-sectional dispersion of those paths 
 When the test rejects convergence for the whole panel, a clustering algorithm
 \citep{PhillipsSul2009} partitions the units into \emph{convergence clubs}, each of which
 passes the test. The procedure is used in applied work on income, productivity, energy and
-research spending \citep[for example][]{BanyulsVides2025}.
+research spending \citep[see, e.g.,][]{BanyulsVides2025}.
 
-Two implementations are widely used: the \proglang{R} package \pkg{ConvergenceClubs}
-\citep{SicheraPizzuto2019} and the \proglang{Stata} package \pkg{psecta}
-\citep{Du2017}. They differ in choices the original papers leave open, so that a
-classification depends on which one produced it. A researcher working in \proglang{Python}
-has had to leave the language or reimplement the method.
+Two implementations are widely used: the \pkg{ConvergenceClubs} package
+\citep{SicheraPizzuto2019,ConvergenceClubs} for \proglang{R} \citep{R} and the \pkg{psecta}
+package \citep{Du2017} for \proglang{Stata} \citep{Stata}. They differ in choices the original
+papers leave open, so that a classification depends on which one produced it. A researcher
+working in \proglang{Python} \citep{Python} has had to leave the language or reimplement the
+method.
 
 This article presents \pkg{convergence-clubs}, a \proglang{Python} package with three aims.
 First, to implement the method so that its results match both existing implementations,
 with the differences between them explicit and selectable. Second, to treat the number
 and membership of clubs as an estimate with uncertainty, since they change with the
 settings. Third, to place the clubs in context with the classical convergence measures.
-Section~\ref{sec:method} summarises the method and the choices on which the
-implementations differ, Section~\ref{sec:design} describes the package,
-Section~\ref{sec:classical} and Section~\ref{sec:robustness} describe the measures and the
+Section~\ref{sec:method} summarizes the method and the choices on which the
+implementations differ, Section~\ref{sec:design} describes the package and compares it with
+the existing software, Section~\ref{sec:classical} and Section~\ref{sec:robustness} describe the measures and the
 robustness tools that accompany the clubs, Section~\ref{sec:validation} reports the
 validation, and Section~\ref{sec:illustration} illustrates a complete analysis.
 
@@ -75,14 +80,14 @@ for $i = 1, \dots, N$ and $t = 1, \dots, T$. The relative transition path is
 $h_{it} = X_{it} / (N^{-1} \sum_i X_{it})$ and the cross-sectional variation is
 $H_t = N^{-1} \sum_i (h_{it} - 1)^2$. Under convergence $H_t$ falls over time, and the
 log $t$ regression
-\begin{equation}
+\begin{equation} \label{eq:logt}
   \log \frac{H_1}{H_t} - 2 \log \log t = a + b \log t + u_t, \qquad t = \lfloor rT \rfloor, \dots, T,
 \end{equation}
-gives the test of the null $b \ge 0$ against divergence, rejected when the $t$-statistic
-of $\hat{b}$ is below $-1.65$. The trimming $r$ discards the first periods. The regression
-uses a heteroskedasticity and autocorrelation consistent (HAC) covariance, with the
-fixed-bandwidth (FQSB) or the \citet{Andrews1991} data-driven (AQSB) quadratic spectral
-estimator.
+gives the test of the null $b \ge 0$ against divergence, rejected when the $t$~statistic
+of $\hat{b}$ is below $-1.65$. The trimming fraction $r$ discards the first
+periods. The regression in Equation~\ref{eq:logt} uses a heteroskedasticity and autocorrelation consistent (HAC) covariance, with the
+quadratic spectral kernel and either a fixed bandwidth (FQSB) or the data-driven bandwidth
+of \citet{Andrews1991} (AQSB).
 
 \subsection{Clustering and merging}
 
@@ -90,7 +95,7 @@ The clustering sorts units by their final observations, forms a core group of to
 units chosen by the log $t$ statistic, adds units one at a time while the club keeps
 passing the test (subject to the threshold $c^*$), and repeats on the remaining units. Units that
 cannot form a club are divergent. Clubs that converge together are then merged, with the
-rules of \citet{PhillipsSul2009} (PS) or \citet{vonLynckerThoennissen2017} (vLT), and
+rules of \citet{PhillipsSul2009} (PS) or \citet{vonLynckerThoennessen2017} (vLT), and
 divergent units can then be assigned to clubs by the same tests.
 
 \subsection{Where the implementations differ} \label{sec:differences}
@@ -100,14 +105,14 @@ differently. Reading the sources of both gives the differences in Table~\ref{tab
 
 \begin{table}[t!]
   \centering
-  \begin{tabular}{p{3.2cm}p{5.2cm}p{5.2cm}}
+  \begin{tabular}{@{}*{3}{>{\raggedright\arraybackslash}p{4.6cm}}@{}}
     \toprule
-    & \proglang{R} (\pkg{ConvergenceClubs}) & \proglang{Stata} (\pkg{psecta}) \\
+    Choice & \proglang{R} (\pkg{ConvergenceClubs}) & \proglang{Stata} (\pkg{psecta}) \\
     \midrule
-    Core group & candidate group with the largest $t$; the largest $|t|$ up to version 2.2.5 & the largest $t$, as in the 2007 paper \\
-    Club that fails its own test & kept, with $c^*$ fixed & $c^*$ raised by 0.05 until the club converges \\
+    Core group & Largest $t$, and the smaller group in a tie; largest $|t|$ up to version 2.2.5 & Largest $t$, and the larger group in a tie \\
+    Club that fails its own test & Kept, with $c^*$ fixed & $c^*$ raised by 0.05 until the club converges \\
     Default trimming $r$ & $1/3$ & $0.3$ \\
-    Rounding of $rT$ & half to even & half up \\
+    Rounding of $rT$ & Half to even & Half up \\
     \bottomrule
   \end{tabular}
   \caption{Choices on which the \proglang{R} and \proglang{Stata} implementations differ.}
@@ -123,23 +128,32 @@ classifications can be traced to the rule that causes it
 
 \subsection{Design}
 
-The package needs only \pkg{numpy} and \pkg{pandas}; plots, interactive charts and maps
-are optional extras installed with \code{pip install "convergence-clubs[plot]"}. Its
-functions follow those of the \proglang{R} package, so \proglang{R} code translates
-directly, with \proglang{Python} names (\code{findClubs} becomes \code{find_clubs},
-\code{estimateMod} becomes \code{log_t_test}). Results are immutable
+The package needs only \pkg{NumPy} \citep{numpy} and \pkg{pandas} \citep{pandas}. Plots with
+\pkg{matplotlib} \citep{matplotlib}, interactive charts and maps are optional extras. It is
+installed from the \proglang{Python} Package Index (PyPI), here with the plots:
+
+\begin{Code}
+pip install "convergence-clubs[plot]"
+\end{Code}
+
+The functions follow those of the \proglang{R} package, so \proglang{R} code translates
+directly, with \proglang{Python} names: \code{findClubs()} becomes \code{find_clubs()} and
+\code{estimateMod()} becomes \code{log_t_test()}. Results are immutable
 objects that record the settings used, so that a table or a figure can be traced back to
 the call that produced it. Clubs are indexed by position or by name, iterating over a
-result gives its clubs, and every table is a \pkg{pandas} data frame.
+result gives its clubs, and every table is a \pkg{pandas} \code{DataFrame}.
 
 The input is a wide data frame with one row per unit and one column per period.
-\code{wide_panel} converts a long table, \code{describe_missing}, \code{fill_gaps} and
-\code{balance} deal with missing values, and \code{hp_filter} applies the
-\citet{Hodrick1997} filter when the data are not already filtered. Two panels are bundled:
-GDP per capita for 152 countries and labour productivity for the samples of
+A long table is converted with \code{wide_panel()}, \code{describe_missing()}, \code{fill_gaps()} and
+\code{balance()} deal with missing values, and \code{hp_filter()} applies the
+Hodrick--Prescott (HP) filter \citep{Hodrick1997} when the data are not already
+filtered. Two panels are bundled: GDP per capita for 152 countries and labor productivity for the samples of
 \citet{Mendez2020}.
 
+\needspace{25\baselineskip}
 \subsection{An analysis in a few lines}
+
+The following code loads the bundled GDP panel, filters it and finds the clubs.
 
 \begin{CodeChunk}
 \begin{CodeInput}
@@ -161,51 +175,111 @@ club5        14  0.190    0.111    1.701    0.956       True    0.0
 club6        11  1.003    0.166    6.024    1.000       True    0.0
 club7         2 -0.470    0.842   -0.559    0.288       True    0.0
 \end{CodeOutput}
-\begin{CodeInput}
->>> merged = clubs.merge("PS")      # club4 and club5 converge together
->>> merged.memberships()            # unit -> club
-\end{CodeInput}
 \end{CodeChunk}
 
-Choices are arguments: \code{time_trim}, \code{hac_method}, \code{cstar},
-\code{cstar_method}, \code{core_rule}, \code{sort_fraction} and the merging method.
+Merging joins \code{club4} and \code{club5}, which converge together, and
+\code{memberships()} gives the club of each unit.
+
+\begin{CodeChunk}
+\begin{CodeInput}
+>>> merged = clubs.merge("PS")
+>>> [len(club) for club in merged]
+\end{CodeInput}
+\begin{CodeOutput}
+[50, 30, 21, 38, 11, 2]
+\end{CodeOutput}
+\begin{CodeInput}
+>>> merged.memberships().head(3)
+\end{CodeInput}
+\begin{CodeOutput}
+Countries
+Afghanistan    club5
+Algeria        club3
+Antigua        club1
+Name: club, dtype: str
+\end{CodeOutput}
+\end{CodeChunk}
+
+The choices are arguments of \code{find_clubs()}, such as \code{time_trim} for the trimming,
+\code{hac_method} for the covariance, \code{cstar} and \code{cstar_method} for the threshold,
+and \code{core_rule} for the core group.
 \code{convention="Stata"} sets the \pkg{psecta} defaults of Table~\ref{tab:diff} at once,
-and an explicit argument overrides the convention. A warning is issued, and
-\code{converges} is false, for a club that fails its own test. \code{clubs.rename()} gives
-clubs meaningful names in every table, plot and report.
+and an explicit argument overrides the convention. For a club that fails
+its own test the package issues a warning, and the column \code{converges} is \code{False}.
+The method \code{rename()} gives the clubs meaningful names in every table, plot and report.
+
+Clubs and the other analyses have a \code{plot()} method. The figures in this article are
+drawn from the same tables with \pkg{matplotlib}, in the replication script.
 
 Besides the library there is a command line, \code{convergence-clubs}, and
 \code{cc.report(...)} writes the whole analysis (clubs, tests, robustness, classical
 measures, figures) to a single HTML file.
 
-\section{Placing the clubs in context} \label{sec:classical} 
+\subsection{Comparison with existing software} \label{sec:comparison}
+
+\pkg{ConvergenceClubs} 2.2.6 offers the log $t$ regression, the clustering, both merging
+rules, the assignment of divergent units and plots of the transition paths, and it is the
+reference for this package. \pkg{psecta} offers the regression, the clustering, merging and a
+trend filter as \proglang{Stata} commands, and is the implementation behind much of the
+applied literature. Table~\ref{tab:software} summarizes what each one covers.
+
+\begin{table}[t!]
+  \centering
+  \begin{tabular}{@{}lccc@{}}
+    \toprule
+    Feature & \pkg{ConvergenceClubs} & \pkg{psecta} & \pkg{convergence-clubs} \\
+    \midrule
+    Log $t$ test, clustering and PS merging & Yes & Yes & Yes \\
+    vLT merging & Yes & No & Yes \\
+    Trend filter included & No & Yes & Yes \\
+    Both sets of choices in Table~\ref{tab:diff} & No & No & Yes \\
+    Sensitivity, bootstrap and rolling windows & No & No & Yes \\
+    $\beta$, $\sigma$, distribution and pairwise measures & No & No & Yes \\
+    Runs without a commercial license & Yes & No & Yes \\
+    \bottomrule
+  \end{tabular}
+  \caption{Features of the three implementations.}
+  \label{tab:software}
+\end{table}
+
+The advantages of \pkg{convergence-clubs} are that one tool reproduces the results of the
+other two, that it measures how much the clubs depend on the settings and the sample, and that
+it works with \pkg{pandas} data and the rest of the \proglang{Python} ecosystem. It also has
+disadvantages. It is newer, and has been used in far less published work than the other two. It
+has a single maintainer. It offers the same two HAC estimators as the \proglang{R} package and
+no others. Users who already work in \proglang{R} or \proglang{Stata} and need only the clubs
+gain little by changing language, except as an independent check of their results.
+
+\section{Placing the clubs in context} \label{sec:classical}
 
 Clubs describe where a panel splits. The package adds the classical measures that say how
 the split relates to other notions of convergence, computed on the same clubs.
 
 \textbf{$\beta$-convergence} \citep{Barro1992} regresses average growth on the initial log
-level, with HC1 standard errors by default; a negative coefficient means convergence, with
+level, with heteroskedasticity consistent (HC1) standard errors \citep{MacKinnonWhite1985} by default; a negative coefficient means convergence, with
 speed and half-life derived from it. On the GDP panel there is no absolute convergence
 ($\hat\beta = -0.0004$, $p = 0.81$), but conditional on the club ($\hat\beta = -0.0151$,
 $t = -14.8$) there is, with a half-life of 33 years. This is the pattern clubs describe:
 convergence within groups and not across them.
 
 \textbf{$\sigma$-convergence} tests whether the dispersion falls over time, with a
-Newey--West trend test. The dispersion of all 152 countries rises by 16\% between 1970 and
+trend test that uses the standard errors of \citet{NeweyWest1987}. The dispersion of all 152 countries rises by 16\% between 1970 and
 2003, while it falls significantly within each of the five clubs with at least three
 countries (Figure~\ref{fig:sigma}).
 
 \begin{figure}[t!]
   \centering
   \includegraphics[width=\textwidth]{sigma.pdf}
-  \caption{Dispersion of log GDP per capita, indexed to its first-year value, for all
-    countries and by club.}
+  \caption{Dispersion of log GDP per capita relative to 1970, for all countries and for each
+    club with at least three. Each panel highlights one series in blue, repeats the others in
+    gray, and gives the change up to 2003.}
   \label{fig:sigma}
 \end{figure}
 
 \textbf{Distribution dynamics} \citep{Quah1993,Quah1996} look at the shape of the
-distribution rather than its dispersion. The package estimates the transition matrix of
-income relative to the cross-sectional mean over five-year lags, and the ergodic distribution it implies.
+distribution rather than its dispersion. The package estimates the transition matrix
+of income relative to the cross-sectional mean over five-year lags, and the ergodic
+distribution it implies.
 On the GDP panel, 28\% of countries end up in the poorest class and 32\% in the richest,
 against 12\% in the middle one, the ``twin peaks'' that clubs correspond to
 (Figure~\ref{fig:dynamics}).
@@ -213,14 +287,15 @@ against 12\% in the middle one, the ``twin peaks'' that clubs correspond to
 \begin{figure}[t!]
   \centering
   \includegraphics[width=\textwidth]{dynamics.pdf}
-  \caption{Transition probabilities between five classes of relative income over five years,
-    and the initial, final and ergodic distribution of the classes.}
+  \caption{Transition probabilities between five classes of relative income over five years
+    (left), and the share of countries in each class in the initial, final and ergodic
+    distributions (right).}
   \label{fig:dynamics}
 \end{figure}
 
 \textbf{Pairwise convergence} \citep{Pesaran2007} tests whether the gap between every pair
-of units is stationary, with an augmented Dickey--Fuller test, and optionally confirms it
-with the KPSS test. With clubs, the pairs split into within-club and between-club pairs,
+of units is stationary, with an augmented Dickey--Fuller (ADF) test \citep{DickeyFuller1979}, and
+optionally confirms it with the test of \citet{KPSS1992} (KPSS). With clubs, the pairs split into within-club and between-club pairs,
 which checks the clustering independently. On the GDP panel the unit root is rejected for
 12.8\% of the 11\,476 pairs, for 15.9\% of the 2\,629 pairs within clubs and 11.8\% of the
 8\,847 pairs between them. The ordering is the one the clubs predict, and the shares are
@@ -236,7 +311,8 @@ classifications rarely report by how much. The package provides three tools.
 
 \code{sensitivity()} re-estimates the clubs over the product of lists of settings
 (trimming, HAC method, $c^*$, merging, sorting) and reports, for each run, the number and
-sizes of clubs and its agreement with the baseline run through the adjusted Rand index,
+sizes of clubs and its agreement with the baseline run through the adjusted Rand index
+\citep{HubertArabie1985},
 and for each unit the share of runs in which it stays with its baseline club mates
 (stability).
 
@@ -254,9 +330,11 @@ flows.
 
 Analyses with many re-estimations run in parallel with \code{n_jobs}, and the result does
 not depend on the number of workers; the test suite checks this. The lag search of the
-augmented Dickey--Fuller test, which dominates the pairwise test, uses a single QR
+ADF test, which dominates the pairwise test, uses a single QR
 decomposition for all candidate lags instead of one regression for each. Table~\ref{tab:time}
-gives timings on a synthetic panel.
+gives timings on a synthetic panel of 1\,000 units and 40 periods, on an Apple M4 Pro with 12
+cores. The script \code{benchmark_jobs.py} in the replication materials produces them, and they
+depend on the computer.
 
 \begin{table}[t!]
   \centering
@@ -269,8 +347,7 @@ gives timings on a synthetic panel.
     \code{pairwise_convergence(data)} (400 units) & 3.7 s & 0.9 s \\
     \bottomrule
   \end{tabular}
-  \caption{Median of five runs of \texttt{scripts/benchmark\_jobs.py} on a synthetic panel of 1\,000
-    units and 40 periods, on an Apple M4 Pro with 12 cores.}
+  \caption{Median time of five runs with one worker and with all cores.}
   \label{tab:time}
 \end{table}
 
@@ -286,7 +363,7 @@ against the current release of the \proglang{R} package. The GDP example reprodu
 published table of \citet{SicheraPizzuto2019}.
 
 \textbf{Against \proglang{Stata}.} \citet{Mendez2020} reports the \pkg{psecta} and
-\pkg{imergeclub} classifications of four variables (labour productivity, the
+\pkg{imergeclub} classifications of four variables (labor productivity, the
 capital--output ratio, human capital and total factor productivity) in two samples (26
 high-income and 82 other countries). With \code{convention="Stata"} the package
 reproduces all eight classifications, both before and after merging. Under the
@@ -300,16 +377,18 @@ cap, the club fell back to its core group, but \proglang{R} reported the regress
 core plus the rejected candidates. The second merging test of the vLT rule ignored the HAC
 method, always using FQSB. Version 2.2.6 also changed the core group rule
 (Table~\ref{tab:diff}); \code{core_rule="max_abs_t"} gives the clubs of earlier versions.
-One difference remains. When the Andrews bandwidth is zero the \proglang{R}
-dependency \pkg{sandwich} raises an error, and the package falls back to White's
-estimator. The documentation lists these differences.
+One difference remains. When the Andrews bandwidth is zero, the \proglang{R}
+package \pkg{sandwich} \citep{sandwich}, on which \pkg{ConvergenceClubs} depends, raises an
+error, and \pkg{convergence-clubs} falls back to a heteroskedasticity consistent estimator. The documentation lists these differences.
 
-\textbf{Other tests.} The classical measures are compared with \pkg{statsmodels} and
-\pkg{scipy}: the $\beta$ regression, the Newey--West trend, kernel densities, and the ADF and
+\textbf{Other tests.} The classical measures are compared with \pkg{statsmodels}
+\citep{statsmodels} and \pkg{SciPy} \citep{scipy}: the $\beta$ regression, the Newey--West trend, kernel densities, and the ADF and
 KPSS tests (the latter on 360 and 1\,800 simulated series). The suite has 451 tests with
 full line coverage, and continuous integration runs it on the oldest and newest supported
-versions of the dependencies. All numbers in this article are reproduced by
-\code{paper/jss/replication.py} in the repository, which stops if any of them differs.
+versions of the dependencies. The replication script \code{replication.py} reproduces the
+results of Sections~\ref{sec:design}, \ref{sec:classical} and~\ref{sec:illustration} and the
+comparison with \proglang{Stata}, and stops if any of them differs. The comparison with
+\proglang{R} is part of the test suite.
 
 \section{Illustration} \label{sec:illustration}
 
@@ -320,14 +399,14 @@ the whole sample diverges: the log $t$ statistic is $-159.6$. The algorithm find
 clubs of 50, 30, 21, 24, 14, 11 and 2 countries, each passing the test, and the PS rule
 merges the fourth and fifth, leaving six. Figure~\ref{fig:paths} shows the relative
 transition paths of the six merged clubs. The clubs separate in the way the method
-predicts: the paths of the richest clubs drift up and stay flat, and those of the poorest
-decline.
+predicts: the average of the richest club drifts up, those of the next clubs stay almost flat, and those
+of the poorest clubs decline.
 
 \begin{figure}[t!]
   \centering
   \includegraphics[width=\textwidth]{transition_paths.pdf}
-  \caption{Relative transition paths $h_{it}$ of the six clubs after PS merging, with the
-    club average in colour and the last panel comparing the averages.}
+  \caption{Relative transition paths $h_{it}$ of the six clubs after PS merging. Gray lines are
+    countries and the blue line is the club average.}
   \label{fig:paths}
 \end{figure}
 
@@ -339,16 +418,24 @@ between four and nine clubs. For each country, the share of runs in which it sta
 its baseline club mates has a median of 0.84 and a minimum of 0.41
 (\code{cc.sensitivity(...).stability()}).
 
-The bootstrap gives a second view. In 200 resamples of 80\% of the units
-(\code{cc.bootstrap(data, 200, merge="PS", seed=0)}), 52 of the 152 countries stay with
-their club mates in fewer than 80\% of the runs. Figure~\ref{fig:stability} shows
-the share for each country by club.
+The bootstrap gives a second view. It uses 200 resamples of 80\% of the units and a fixed seed.
+
+\begin{Code}
+>>> boot = cc.bootstrap(data, 200, merge="PS", seed=0)
+>>> len(boot.uncertain(0.8))
+\end{Code}
+
+The result is 52: that many of the 152 countries stay with their club mates in fewer than
+80\% of the runs. Figure~\ref{fig:stability} shows
+them by club. All the countries of the fourth club are among them, and none of the first.
 
 \begin{figure}[t!]
   \centering
-  \includegraphics[width=0.8\textwidth]{bootstrap_stability.pdf}
+  \includegraphics[width=\textwidth]{bootstrap_stability.pdf}
   \caption{Share of 200 bootstrap resamples in which each country stays with its
-    baseline club mates, by club. The line marks 0.8.}
+    baseline club mates. Each dot is a country, blue when the share is below 0.8. The least
+    stable country of each club with any below 0.8 is named, and the right column counts
+    them.}
   \label{fig:stability}
 \end{figure}
 
@@ -357,27 +444,24 @@ different but defensible settings can report different numbers of clubs, and the
 published classifications rarely say how much of the result survives. The same method
 was used for research spending in the European Union \citep{BanyulsVides2025}.
 
+\needspace{8\baselineskip}
 \section{Summary} \label{sec:summary}
 
 \pkg{convergence-clubs} makes the Phillips--Sul method available in \proglang{Python},
 reproduces both existing implementations on published results, makes the points where they
 differ explicit, and adds the tools to judge how robust the clubs are and how they relate to
-other notions of convergence. The package is on PyPI and the source and documentation are
+other notions of convergence. The package is on PyPI, and the source and documentation are
 at \url{https://github.com/bbanyuls/club-convergence}. Possible extensions are other
 covariance estimators in the log $t$ regression and a comparison of the clubs with
 alternative clustering methods.
 
 \section*{Computational details}
 
-The results were obtained with \proglang{Python} 3.13, \pkg{numpy}, \pkg{pandas} and
-\pkg{convergence-clubs} 0.2.0, and the reference results with \proglang{R} 4.6.1 and
-\pkg{ConvergenceClubs} 2.2.6. The package is licensed under GPL-3.0-or-later.
-
-\section*{Acknowledgments}
-
-Generative AI (Claude Code, Anthropic) was used in the development of the software and in
-drafting this article. The author decided the design and the validation strategy,
-reviewed all output and is responsible for the work.
+The results were obtained with \proglang{Python} 3.12.15, \pkg{NumPy} 2.5.3, \pkg{pandas}
+3.0.6, \pkg{matplotlib} 3.11.2 and \pkg{convergence-clubs} 0.2.0, and the reference results
+with \proglang{R} 4.6.1 and \pkg{ConvergenceClubs} 2.2.6. The bootstrap uses a fixed seed. The
+package is available from PyPI at \url{https://pypi.org/project/convergence-clubs/} under the
+GNU General Public License, version 3 or later.
 
 \bibliography{convergence-clubs}
 

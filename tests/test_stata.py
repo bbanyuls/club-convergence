@@ -1,4 +1,4 @@
-"""Stata compatibility: psecta / imergeclub (Du, 2018) as used by Mendez (2020).
+"""Stata compatibility: psecta / imergeclub (Du, 2017) as used by Mendez (2020).
 
 The reference memberships come from the replication files of Mendez (2020),
 see scripts/build_mendez_fixture.R.
