@@ -6,6 +6,16 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-26
+
+The results do not change.
+
+### Fixed
+- The names of the authors of the vLT merging rule (von Lyncker and Thoennessen, 2017) and the year of Du (2017), in the documentation and the HTML report.
+
+### Changed
+- The source distribution no longer includes the article about the package.
+
 ## [0.2.0] - 2026-12-26
 
 ### Changed
