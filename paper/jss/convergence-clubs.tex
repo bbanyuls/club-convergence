@@ -25,7 +25,11 @@
 \Plainkeywords{club convergence, log t test, Phillips-Sul, economic growth, Python}
 
 \usepackage{graphicx}
+\usepackage{array}
 \usepackage{booktabs}
+\usepackage{needspace}
+\widowpenalty=10000
+\clubpenalty=10000
 \graphicspath{{figures/}}
 
 \Address{
@@ -101,7 +105,7 @@ differently. Reading the sources of both gives the differences in Table~\ref{tab
 
 \begin{table}[t!]
   \centering
-  \begin{tabular}{p{3.2cm}p{5.2cm}p{5.2cm}}
+  \begin{tabular}{@{}*{3}{>{\raggedright\arraybackslash}p{4.6cm}}@{}}
     \toprule
     Choice & \proglang{R} (\pkg{ConvergenceClubs}) & \proglang{Stata} (\pkg{psecta}) \\
     \midrule
@@ -146,6 +150,7 @@ Hodrick--Prescott (HP) filter \citep{Hodrick1997} when the data are not already
 filtered. Two panels are bundled: GDP per capita for 152 countries and labor productivity for the samples of
 \citet{Mendez2020}.
 
+\needspace{25\baselineskip}
 \subsection{An analysis in a few lines}
 
 The following code loads the bundled GDP panel, filters it and finds the clubs.
@@ -202,6 +207,9 @@ and \code{core_rule} for the core group.
 and an explicit argument overrides the convention. For a club that fails
 its own test the package issues a warning, and the column \code{converges} is \code{False}.
 The method \code{rename()} gives the clubs meaningful names in every table, plot and report.
+
+Clubs and the other analyses have a \code{plot()} method. The figures in this article are
+drawn from the same tables with \pkg{matplotlib}, in the replication script.
 
 Besides the library there is a command line, \code{convergence-clubs}, and
 \code{cc.report(...)} writes the whole analysis (clubs, tests, robustness, classical
@@ -262,8 +270,9 @@ countries (Figure~\ref{fig:sigma}).
 \begin{figure}[t!]
   \centering
   \includegraphics[width=\textwidth]{sigma.pdf}
-  \caption{Dispersion of log GDP per capita, indexed to its first-year value, for all
-    countries and by club.}
+  \caption{Dispersion of log GDP per capita relative to 1970, for all countries and for each
+    club with at least three. Each panel highlights one series in blue, repeats the others in
+    gray, and gives the change up to 2003.}
   \label{fig:sigma}
 \end{figure}
 
@@ -278,8 +287,9 @@ against 12\% in the middle one, the ``twin peaks'' that clubs correspond to
 \begin{figure}[t!]
   \centering
   \includegraphics[width=\textwidth]{dynamics.pdf}
-  \caption{Transition probabilities between five classes of relative income over five years,
-    and the initial, final and ergodic distribution of the classes.}
+  \caption{Transition probabilities between five classes of relative income over five years
+    (left), and the share of countries in each class in the initial, final and ergodic
+    distributions (right).}
   \label{fig:dynamics}
 \end{figure}
 
@@ -389,14 +399,14 @@ the whole sample diverges: the log $t$ statistic is $-159.6$. The algorithm find
 clubs of 50, 30, 21, 24, 14, 11 and 2 countries, each passing the test, and the PS rule
 merges the fourth and fifth, leaving six. Figure~\ref{fig:paths} shows the relative
 transition paths of the six merged clubs. The clubs separate in the way the method
-predicts: the paths of the richest clubs drift up and stay flat, and those of the poorest
-decline.
+predicts: the average of the richest club drifts up, those of the next clubs stay almost flat, and those
+of the poorest clubs decline.
 
 \begin{figure}[t!]
   \centering
   \includegraphics[width=\textwidth]{transition_paths.pdf}
-  \caption{Relative transition paths $h_{it}$ of the six clubs after PS merging, with the
-    club average in color and the last panel comparing the averages.}
+  \caption{Relative transition paths $h_{it}$ of the six clubs after PS merging. Gray lines are
+    countries and the blue line is the club average.}
   \label{fig:paths}
 \end{figure}
 
@@ -417,13 +427,15 @@ The bootstrap gives a second view. It uses 200 resamples of 80\% of the units an
 
 The result is 52: that many of the 152 countries stay with their club mates in fewer than
 80\% of the runs. Figure~\ref{fig:stability} shows
-the share for each country by club.
+them by club. All the countries of the fourth club are among them, and none of the first.
 
 \begin{figure}[t!]
   \centering
-  \includegraphics[width=0.8\textwidth]{bootstrap_stability.pdf}
+  \includegraphics[width=\textwidth]{bootstrap_stability.pdf}
   \caption{Share of 200 bootstrap resamples in which each country stays with its
-    baseline club mates, by club. The line marks 0.8.}
+    baseline club mates. Each dot is a country, blue when the share is below 0.8. The least
+    stable country of each club with any below 0.8 is named, and the right column counts
+    them.}
   \label{fig:stability}
 \end{figure}
 
@@ -432,6 +444,7 @@ different but defensible settings can report different numbers of clubs, and the
 published classifications rarely say how much of the result survives. The same method
 was used for research spending in the European Union \citep{BanyulsVides2025}.
 
+\needspace{8\baselineskip}
 \section{Summary} \label{sec:summary}
 
 \pkg{convergence-clubs} makes the Phillips--Sul method available in \proglang{Python},
