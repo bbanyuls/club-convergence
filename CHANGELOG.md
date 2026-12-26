@@ -6,6 +6,13 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.2.2] - 2026-12-26
+
+The results do not change with numpy 1.24 or later.
+
+### Fixed
+- The package now needs numpy 1.24 or later. The Linux wheels of numpy 1.23 include a version of OpenBLAS (0.3.20) that solves linear systems wrongly on Intel Xeon 6 processors, so clubs and statistics could be wrong there without a warning. If you ran the package with numpy 1.23 on such a processor, run it again.
+
 ## [0.2.1] - 2026-12-26
 
 The results do not change.
