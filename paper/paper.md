@@ -53,7 +53,7 @@ goal was to run the same analysis in the Python data stack (`numpy`, `pandas`,
 `matplotlib`). The design follows the R package's functions and arguments, so that
 existing R code translates directly, and the validation described below shows that it
 gives the same results. While validating the port we found two inconsistencies in
-version 2.2.5 of the R package and reported them with a fix upstream.
+version 2.2.5 of the R package and reported them with a fix, which version 2.2.6 includes.
 
 # Software design
 
@@ -82,7 +82,7 @@ Correctness is checked against the existing implementations, not asserted. The t
 suite compares every test statistic and club to fixtures generated with the R package,
 to within $10^{-8}$, and re-runs this check weekly against the current R release. With
 `convention="Stata"` the package reproduces all eight published `psecta`
-classifications of @Mendez2020. The suite has 446 tests with full line coverage, and
+classifications of @Mendez2020. The suite has 451 tests with full line coverage, and
 continuous integration runs it on the oldest and the newest supported versions of the
 dependencies. Documentation, including the method and a validation guide that lists
 the known differences from R, is at <https://bbanyuls.github.io/club-convergence/>.
