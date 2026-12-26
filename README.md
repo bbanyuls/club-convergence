@@ -109,7 +109,7 @@ Both notebooks are run by the test suite on every change, so their code always w
 
 ## Versions and extras
 
-Python 3.10 or later, with `numpy` (≥ 1.23) and `pandas` (≥ 1.5). The `plot` extra adds `matplotlib`
+Python 3.10 or later, with `numpy` (≥ 1.24) and `pandas` (≥ 1.5). The `plot` extra adds `matplotlib`
 (≥ 3.7), `interactive` adds `plotly` (≥ 5.15) and `maps` adds `geopandas` (≥ 0.14.4). CI tests both
 these oldest versions and the latest ones. In Jupyter, results display as tables.
 
