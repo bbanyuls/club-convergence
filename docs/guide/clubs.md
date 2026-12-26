@@ -95,7 +95,7 @@ why:
 
 | | `convention="R"` (default) | `convention="Stata"` |
 |---|---|---|
-| Core group | the candidate group with the largest \|t\| | the largest t, as in Phillips and Sul (2007); ties go to the larger group |
+| Core group | the candidate group with the largest t, as in Phillips and Sul (2007); ties go to the smaller group | the same; ties go to the larger group |
 | Club that fails its own test | kept (`c*` fixed) | `c*` raised by 0.05 until the club converges, up to 50 |
 | Default `time_trim` | 1/3 | 0.3 (`kq(0.3)`) |
 | Rounding of [rT] | half to even | half up (35 × 0.3 = 10.5 drops 11 periods, not 10) |
@@ -108,8 +108,10 @@ clubs.merge("PS", iterate=True)                             # as imergeclub, imo
 clubs.merge("PS", merge_divergent=True, divergent_method="last_club")   # imergeclub, mdiv
 ```
 
-Explicit arguments override a convention's defaults. For example,
-`find_clubs(data, core_rule="max_t")` keeps R's other choices but uses the paper's core rule.
-On the replication data of Mendez (2020), the R convention reproduces 6 of the 8 Stata
-results. The other two differ because of the core rule and because `c*` had to rise to 4.85,
+Explicit arguments override a convention's defaults. On the replication data of Mendez (2020),
+the R convention reproduces 7 of the 8 Stata results. In the other one `c*` had to rise to 4.85,
 above R's default cap of 3.
+
+Up to version 2.2.5, the R package took the core group with the largest |t|, so a negative t could
+win. Version 2.2.6 (December 2026) takes the largest t, and so does this package.
+`find_clubs(data, core_rule="max_abs_t")` gives the clubs of the older versions.

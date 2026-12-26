@@ -45,18 +45,19 @@ def test_reproduces_stata_psecta_and_imergeclub(sample, variable):
 
 
 def test_r_convention_differs_where_expected():
-    """R picks the core by max |t| and keeps c* fixed: two of the eight cases differ."""
-    differ = []
-    for sample, variable in CASES:
-        wide, last = _panel(sample, variable)
-        r = cc.find_clubs(wide, time_trim=0.333)
-        if _labels(r) != _stata(last[f"club_{variable}"]):
-            differ.append(f"{sample}/{variable}")
-    assert differ == ["hiYes/log_tfp", "hiNo/log_h"]
-    # Each of the two Stata rules explains one of them.
-    wide, last = _panel("hiNo", "log_h")
-    max_t = cc.find_clubs(wide, time_trim=0.333, core_rule="max_t")
-    assert _labels(max_t) == _stata(last["club_log_h"])
+    """R keeps c* fixed, and up to 2.2.5 it picked the core by max |t|."""
+
+    def differ(**options):
+        found = []
+        for sample, variable in CASES:
+            wide, last = _panel(sample, variable)
+            r = cc.find_clubs(wide, time_trim=0.333, **options)
+            if _labels(r) != _stata(last[f"club_{variable}"]):
+                found.append(f"{sample}/{variable}")
+        return found
+
+    assert differ() == ["hiYes/log_tfp"]
+    assert differ(core_rule="max_abs_t") == ["hiYes/log_tfp", "hiNo/log_h"]
     wide, last = _panel("hiYes", "log_tfp")
     raised = cc.find_clubs(
         wide, time_trim=0.333, cstar_method="incremental", cstar_increment=0.05, cstar_cap=50
@@ -77,7 +78,7 @@ def test_convention_defaults():
     assert stata.params["core_rule"] == "max_t" and stata.params["rounding"] == "half_up"
     r = cc.find_clubs(data)
     assert (r.time_trim, r.params["core_rule"], r.params["rounding"]) == (
-        1 / 3, "max_abs_t", "half_even",
+        1 / 3, "max_t", "half_even",
     )  # fmt: skip
     with pytest.raises(ValueError, match="convention"):
         cc.find_clubs(data, convention="SAS")

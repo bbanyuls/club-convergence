@@ -44,19 +44,25 @@ and all 8 merged classifications are reproduced exactly. The fixture is rebuilt 
 
 ### Known differences from the R package
 
-- With `cstar_method="incremental"`, if `c*` exceeds `cstar_cap`, the club falls back to
-  its core group. R then reports the regression of the core *plus the rejected candidates*.
-  This Python port reports the core group's own regression. Memberships are the same.
-- `merge("vLT")` runs its second test (the club against the next one) with the clubs' HAC
-  method. R 2.2.5 omits `HACmethod` there, so it always uses FQSB. On the GDP data the
-  merges are the same either way
-  ([upstream report](https://github.com/rhobis/ConvergenceClubs/issues/6)).
 - If the Andrews bandwidth is zero (residual scores with no autocorrelation), `sandwich`
   raises an error. This port falls back to White's estimator.
 
 - `merge_divergent(joint_first=True)` adds the first step of the von Lyncker and
   Thoennissen (2017) procedure: test all divergent units together, and make them a new club
   if they converge. The R package skips this step, so it is off by default.
+
+Results match version 2.2.6 of the R package. Versions up to 2.2.5 differ in three ways:
+
+- The core group had the largest |t| instead of the largest t. Use `core_rule="max_abs_t"` to
+  get their clubs. On the GDP data the clubs are the same either way.
+- With `cstar_method="incremental"`, if `c*` exceeds `cstar_cap`, the club falls back to its
+  core group. They reported the regression of the core *plus the rejected candidates* instead
+  of the core's own. Memberships are the same.
+- `merge("vLT")` always ran its second test (the club against the next one) with FQSB, even
+  for clubs found with AQSB. On the GDP data the merges are the same either way.
+
+The last two were found while validating this port, and fixed in R after
+[our report](https://github.com/rhobis/ConvergenceClubs/issues/6).
 
 Another quirk is kept on purpose so that results stay identical to R: the fixed-bandwidth
 HAC estimator follows Phillips and Sul's GAUSS code.

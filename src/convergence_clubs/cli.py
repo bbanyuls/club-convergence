@@ -112,7 +112,7 @@ def build_parser() -> argparse.ArgumentParser:
     method.add_argument(
         "--core-rule",
         choices=["max_t", "max_abs_t"],
-        help="core group: largest t (paper, Stata) or largest |t| (R)",
+        help="core group: largest t (default) or largest |t| (R up to 2.2.5)",
     )
     method.add_argument("--merge", choices=["PS", "vLT"], help="merge clubs with this method")
     method.add_argument(

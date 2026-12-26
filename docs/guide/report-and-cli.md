@@ -39,7 +39,7 @@ convergence-clubs gdp.csv --log --hp-filter --merge PS \
 
 The CSV file must have units in rows and periods in columns. For a long-format file, use
 `--long COUNTRY YEAR GDP`, giving the unit, period and value columns. Other options:
-- `--convention Stata` (or `--core-rule max_t`), `--time-trim 1/3`, `--hac AQSB`, `--cstar`,
+- `--convention Stata` (or `--core-rule max_abs_t`), `--time-trim 1/3`, `--hac AQSB`, `--cstar`,
   `--cstar-method incremental`;
 - `--iterate-merge` and `--divergent-method last_club` for Stata's `imergeclub` options;
 - `--sort-fraction 0.1`;

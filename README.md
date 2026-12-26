@@ -60,7 +60,8 @@ cc.report(gdp, title="GDP clubs").save("report.html")        # everything, in on
 
 ## Why use it
 
-- **You can trust the numbers.** Every test result and club matches R to within 1e-8, and with
+- **You can trust the numbers.** On its reference cases it finds the same clubs as version 2.2.6 of
+  the R package, with every statistic within 1e-8, and with
   `convention="Stata"` it matches Stata's `psecta` on all eight published classifications of
   Mendez (2020). See [how it is checked](docs/guide/validation.md).
 - **It doubts its own clubs.** It tries other settings, measures how sure each membership is, and
