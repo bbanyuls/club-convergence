@@ -2,71 +2,76 @@
 
 # Club convergence
 
-Find the groups of countries or regions that converge to the same path — **convergence
-clubs** — with the log t test and clustering algorithm of Phillips and Sul (2007, 2009).
+Are poorer countries catching up with richer ones? Often not all together, but in groups. This
+Python package finds those groups, called **convergence clubs**, in any table of countries,
+regions or companies over time.
 
-This is a Python port of the R package
-[ConvergenceClubs](https://github.com/rhobis/ConvergenceClubs) (Sichera and Pizzuto, 2019),
-extended with robustness checks, classical convergence measures, publication-ready plots and a
-one-call report:
+[**See it in your browser**](https://clubs.bbanyuls.com) ·
+[Documentation](https://bbanyuls.github.io/club-convergence/) ·
+[Feature tour](docs/feature-tour.ipynb) ·
+[Tutorial](docs/tutorial.ipynb)
 
-- **matches R** to within 1e-8 on every test result and club, and **matches Stata's `psecta`**
-  on all eight published classifications of Mendez (2020) with `convention="Stata"`;
-- **checks its own clubs**: sensitivity to the settings, bootstrap confidence in each
-  membership, and a warning when a club fails its own test;
-- **puts clubs in context** with β- and σ-convergence, distribution dynamics, Pesaran's
-  pairwise test and an ordered logit of club membership;
-- **needs only numpy and pandas**, with optional plots, interactive charts and maps.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/bbanyuls/club-convergence/main/docs/transition_paths_dark.png">
+  <img src="https://raw.githubusercontent.com/bbanyuls/club-convergence/main/docs/transition_paths.png" width="100%" alt="Paths of 152 countries from 1970 to 2003, one panel for each club">
+</picture>
 
-| Transition paths of the clubs | Clubs on a map, hatched where uncertain | Pairs converging within and between clubs |
-|---|---|---|
-| ![Transition paths](docs/transition_paths.png) | ![Map](docs/map.png) | ![Pairwise test](docs/pairwise.png) |
+It uses the log t test and the clustering algorithm of Phillips and Sul (2007, 2009), and gives the
+same results as the R package [ConvergenceClubs](https://github.com/rhobis/ConvergenceClubs)
+(Sichera and Pizzuto, 2019), which it ports to Python.
 
-## Installation
+## Try it
 
 ```bash
 pip install "convergence-clubs[plot]"
 ```
 
-The core package needs `numpy` (≥ 1.23) and `pandas` (≥ 1.5), on Python 3.10 or later. The
-`plot` extra adds `matplotlib` (≥ 3.7), `interactive` adds `plotly` (≥ 5.15) and `maps` adds
-`geopandas` (≥ 0.14.4). CI tests both these oldest versions and the latest ones.
-
-## Quick start
-
 ```python
 import numpy as np
 import convergence_clubs as cc
 
-gdp = cc.load_gdp()                         # 152 countries x 1970-2003, in levels
-data = cc.hp_filter(np.log(gdp), lamb=400)  # log, then the trend (= cc.load_filtered_gdp())
+gdp = cc.load_gdp()                         # GDP per person, 152 countries, 1970 to 2003
+data = cc.hp_filter(np.log(gdp), lamb=400)  # logs, then the trend without business cycles
 
-# Does the whole panel converge? No: t is far below -1.65.
-H = cc.cross_sectional_variation(data.to_numpy())
-cc.log_t_test(H, time_trim=1/3)
-# LogTResult(beta=-0.8748..., std_err=0.0054..., t_value=-159.55..., p_value=0.0, alpha=0.398...)
-
-clubs = cc.find_clubs(data)      # R defaults: time_trim=1/3, c*=0, FQSB errors
+clubs = cc.find_clubs(data).merge("PS")     # find the clubs, then join those that belong together
 clubs.summary()
-#        n_units   beta  std_err  t_value  p_value  converges  cstar
+#        n_units   beta  std_err  t_value  p_value  converges  merged_clubs
 # club
-# club1       50  0.382    0.041    9.282    1.000       True    0.0
-# club2       30  0.240    0.035    6.904    1.000       True    0.0
-# club3       21  0.110    0.032    3.402    1.000       True    0.0
-# club4       24  0.131    0.064    2.055    0.980       True    0.0
-# club5       14  0.190    0.111    1.701    0.956       True    0.0
-# club6       11  1.003    0.166    6.024    1.000       True    0.0
-# club7        2 -0.470    0.842   -0.559    0.288       True    0.0
+# club1       50  0.382    0.041    9.282    1.000       True         club1
+# club2       30  0.240    0.035    6.904    1.000       True         club2
+# club3       21  0.110    0.032    3.402    1.000       True         club3
+# club4       38 -0.044    0.070   -0.636    0.262       True  club4, club5
+# club5       11  1.003    0.166    6.024    1.000       True         club6
+# club6        2 -0.470    0.842   -0.559    0.288       True         club7
 
-merged = clubs.merge("PS")       # club4 + club5 converge together: 6 clubs
-merged.memberships()             # unit -> club, as a pandas Series
-merged.plot()                    # the figure above, left
+clubs.memberships()                         # the club of each country
+clubs.plot()                                # the picture above
+```
 
-cc.bootstrap(data, 200, merge="PS", seed=0).uncertain(0.8)   # memberships to read with care
+The 152 countries do not converge as a whole, but they do in six clubs. A club converges when its
+`t_value` is above -1.65.
+
+Then check how sure you can be, and share it:
+
+```python
+cc.bootstrap(data, 200, merge="PS", seed=0).uncertain(0.8)   # countries whose club is in doubt
 cc.report(gdp, title="GDP clubs").save("report.html")        # everything, in one HTML file
 ```
 
-In Jupyter, results display as tables.
+## Why use it
+
+- **You can trust the numbers.** Every test result and club matches R to within 1e-8, and with
+  `convention="Stata"` it matches Stata's `psecta` on all eight published classifications of
+  Mendez (2020). See [how it is checked](docs/guide/validation.md).
+- **It doubts its own clubs.** It tries other settings, measures how sure each membership is, and
+  warns you when a club fails its own test.
+- **It puts clubs in context.** β- and σ-convergence, distribution dynamics, Pesaran's pairwise test
+  and an ordered logit of what explains the clubs.
+- **It is light.** The core needs only numpy and pandas. Plots, interactive charts and maps are extras.
+
+| On a map, hatched where uncertain | Pairs that converge, within and between clubs |
+|---|---|
+| ![Map of the clubs](docs/map.png) | ![Pairwise test](docs/pairwise.png) |
 
 ## What it does
 
@@ -87,7 +92,7 @@ The documentation is at **<https://bbanyuls.github.io/club-convergence/>**, with
 
 | | |
 |---|---|
-| [**Feature tour**](docs/feature-tour.ipynb) | Every feature, with its output — the quickest way to see what the package does |
+| [**Feature tour**](docs/feature-tour.ipynb) | Every feature, with its output. The quickest way to see what the package does |
 | [**Tutorial**](docs/tutorial.ipynb) | A complete analysis, explaining how to read each result |
 | [The method](docs/guide/method.md) | The log t test, the clustering algorithm and merging, with the equations |
 | [Choosing the settings](docs/guide/choosing-settings.md) | HP filter, `time_trim`, `c*`, HAC errors, merging, R or Stata, and how much each matters |
@@ -100,6 +105,12 @@ The documentation is at **<https://bbanyuls.github.io/club-convergence/>**, with
 | [References](docs/guide/references.md) | The papers behind each method |
 
 Both notebooks are run by the test suite on every change, so their code always works.
+
+## Versions and extras
+
+Python 3.10 or later, with `numpy` (≥ 1.23) and `pandas` (≥ 1.5). The `plot` extra adds `matplotlib`
+(≥ 3.7), `interactive` adds `plotly` (≥ 5.15) and `maps` adds `geopandas` (≥ 0.14.4). CI tests both
+these oldest versions and the latest ones. In Jupyter, results display as tables.
 
 ## Development
 
