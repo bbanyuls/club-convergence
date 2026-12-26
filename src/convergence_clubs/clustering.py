@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import warnings
 from collections.abc import Hashable, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Literal, NamedTuple
 
 import numpy as np
@@ -32,7 +32,9 @@ class _Rules:
     """Implementation details that differ between the R and Stata packages."""
 
     rounding: Rounding | str = "half_even"
-    core_rule: CoreRule | str = "max_abs_t"
+    core_rule: CoreRule | str = "max_t"
+    #: Of equally large t-statistics, R takes the smaller core group, Stata the larger.
+    ties_to_larger: bool = False
     #: R keeps raising c* while c* <= cap, Stata while c* < cap.
     cap_inclusive: bool = True
 
@@ -49,10 +51,10 @@ class _Defaults(NamedTuple):
 
 
 CONVENTIONS: dict[str, _Defaults] = {
-    # R package ConvergenceClubs 2.2.5
-    "R": _Defaults(1 / 3, "fixed", 0.1, 3.0, _Rules("half_even", "max_abs_t", True)),
+    # R package ConvergenceClubs 2.2.6
+    "R": _Defaults(1 / 3, "fixed", 0.1, 3.0, R_RULES),
     # Stata package psecta (Du, 2018): kq(0.3) cr(0) incr(0.05) maxcr(50)
-    "Stata": _Defaults(0.3, "incremental", 0.05, 50.0, _Rules("half_up", "max_t", False)),
+    "Stata": _Defaults(0.3, "incremental", 0.05, 50.0, _Rules("half_up", "max_t", True, False)),
 }
 
 
@@ -76,8 +78,8 @@ def _core_group(
     Returns positions into ``rows``, or ``None`` when no pair of adjacent units
     passes the test. Scanning ``k`` while ``t_k > threshold``, the core is the
     group of the first ``k`` units with the largest ``t_k`` (as in Phillips
-    and Sul, 2007, and Stata; ties go to the larger group) or with the
-    largest ``|t_k|`` (as in the R package; ties go to the smaller group).
+    and Sul, 2007) or, with ``core_rule="max_abs_t"``, with the largest
+    ``|t_k|`` (as in the R package up to version 2.2.5).
     """
     n = rows.size
     for i in range(1, n):
@@ -96,11 +98,9 @@ def _core_group(
             break
         groups.append(list(units))
         t_values.append(t)
-    if rules.core_rule == "max_t":
-        best = max(range(len(t_values)), key=lambda j: (t_values[j], j))
-    else:
-        best = int(np.argmax(np.abs(t_values)))
-    return groups[best]
+    sizes = np.abs(t_values) if rules.core_rule == "max_abs_t" else np.asarray(t_values)
+    ties = np.flatnonzero(sizes == np.max(sizes))
+    return groups[ties[-1 if rules.ties_to_larger else 0]]
 
 
 def _sieve(
@@ -137,8 +137,6 @@ def _sieve(
         if cstar <= cstar_cap if rules.cap_inclusive else cstar < cstar_cap:
             cstar += cstar_increment
         else:
-            # The R package reports the stale core+candidates model here; we
-            # report the model of the club actually returned.
             return list(core), _test(X, rows[core], time_trim, hac_method, rules), cstar
 
 
@@ -188,13 +186,14 @@ def find_clubs(
         ``0`` sorts by ``ref_col``. Averaging makes the ordering less
         sensitive to the last observation.
     convention
-        ``"R"`` reproduces the R package ConvergenceClubs (the default),
+        ``"R"`` reproduces the R package ConvergenceClubs 2.2.6 (the default),
         ``"Stata"`` the Stata package ``psecta`` (Du, 2018). They differ in
-        the core group rule, the default ``c*`` procedure and trimming, and
-        in how ``[rT]`` is rounded; explicit arguments override the defaults.
+        the default ``c*`` procedure and trimming, and in how ``[rT]`` is
+        rounded; explicit arguments override the defaults.
     core_rule
-        ``"max_t"`` (Phillips and Sul, 2007; Stata) or ``"max_abs_t"`` (R):
-        how the core group size is chosen among the candidate groups.
+        How the core group is chosen among the candidate groups: the largest t
+        (``"max_t"``, the default, as in Phillips and Sul, 2007) or the largest
+        ``|t|`` (``"max_abs_t"``, as in the R package up to version 2.2.5).
     """
     if not isinstance(data, pd.DataFrame):
         raise TypeError("data must be a pandas DataFrame with units in rows and periods in columns")
@@ -209,7 +208,7 @@ def find_clubs(
     if core_rule is not None:
         if core_rule not in ("max_t", "max_abs_t"):
             raise ValueError("core_rule must be 'max_t' or 'max_abs_t'")
-        rules = _Rules(rules.rounding, core_rule, rules.cap_inclusive)
+        rules = replace(rules, core_rule=core_rule)
     if not data.index.is_unique:
         dupes = data.index[data.index.duplicated()].unique().tolist()
         raise ValueError(f"unit names (the index) must be unique; duplicated: {dupes[:5]}")

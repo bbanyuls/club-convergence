@@ -45,8 +45,8 @@ with it. Phillips and Sul use it as the building block of the algorithm below.
 1. **Sort** the units by their last observation (`ref_col`; `sort_fraction` averages the last periods instead), from highest to lowest.
 2. **Core group.** Take the first two units and increase the group one unit at a time,
    running the test on each group until it rejects. The core is the group with the largest
-   t-statistic among the sizes tried. (R takes the largest absolute value and
-   resolves ties differently: see `convention=`.) If no pair of adjacent units passes, there
+   t-statistic among the sizes tried. (R up to version 2.2.5 took the largest
+   absolute value: see `core_rule=`.) If no pair of adjacent units passes, there
    is no club and the remaining units are divergent.
 3. **Sieve.** Add each of the other units to the core one at a time, and keep those whose
    t-statistic is above $c^*$ (`cstar`, 0 by default). With

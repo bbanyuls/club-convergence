@@ -172,8 +172,8 @@ def mendez_h(tmp_path):
         pytest.param(
             ["--convention", "Stata"], "5 convergence clubs, 0 divergent units", id="stata-psecta"
         ),
-        pytest.param([], "4 convergence clubs", id="r-max-abs-t-core"),
-        pytest.param(["--core-rule", "max_t"], "5 convergence clubs", id="r-with-stata-core-rule"),
+        pytest.param([], "5 convergence clubs", id="r"),
+        pytest.param(["--core-rule", "max_abs_t"], "4 convergence clubs", id="r-up-to-2.2.5"),
         pytest.param(
             ["--convention", "Stata", "--merge", "PS", "--iterate-merge"],
             "3 convergence clubs",
