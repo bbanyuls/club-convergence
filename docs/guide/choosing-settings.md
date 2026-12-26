@@ -78,7 +78,7 @@ until it converges, as Stata does; `cstar_increment` and `cstar_cap` control the
 The clustering tends to find too many clubs, so adjacent clubs are tested for convergence
 together:
 - `merge("PS")`, Phillips and Sul (2009), merges two adjacent clubs when they converge together;
-- `merge("vLT")`, von Lyncker and Thoennissen (2017), only merges when the pair also converges
+- `merge("vLT")`, von Lyncker and Thoennessen (2017), only merges when the pair also converges
   more strongly than the next pair, so it merges less;
 - `iterate=True` repeats the merging until nothing changes, as Stata's `imore` option.
 

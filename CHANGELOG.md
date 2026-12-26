@@ -27,7 +27,7 @@ First release on PyPI. The version number `0.1.0` could not be used there (its f
 
   It matches R to within 1e-8, validated against fixtures generated with R and against the R Journal paper ([#1](https://github.com/bbanyuls/club-convergence/pull/1)).
   Two deliberate differences from R 2.2.5, both reported upstream ([rhobis/ConvergenceClubs#6](https://github.com/rhobis/ConvergenceClubs/issues/6)): at the `c*` cap a club reports its core's own regression, and the second vLT test uses the clubs' HAC method instead of always FQSB.
-- `convention="Stata"` reproduces `psecta`/`imergeclub` (Du, 2018):
+- `convention="Stata"` reproduces `psecta`/`imergeclub` (Du, 2017):
   - core group by the largest t;
   - `c*` raised automatically;
   - `kq(0.3)` trimming, with [rT] rounded half up.
@@ -35,7 +35,7 @@ First release on PyPI. The version number `0.1.0` could not be used there (its f
   `merge_clubs(iterate=True)` and `divergent_method="last_club"` follow `imergeclub`. Validated on all 8 Stata classifications of Mendez (2020) ([#21](https://github.com/bbanyuls/club-convergence/pull/21)).
 - Documentation site (mkdocs-material, API reference from the docstrings, both notebooks) built in CI and deployed to GitHub Pages, plus a page on the method with its equations.
 - Warning (`ClubConvergenceWarning`) and `converges` flags for clubs that fail their own log t test ([#12](https://github.com/bbanyuls/club-convergence/pull/12)).
-- `merge_divergent(joint_first=True)`, step 1 of von Lyncker and Thoennissen (2017) ([#12](https://github.com/bbanyuls/club-convergence/pull/12)).
+- `merge_divergent(joint_first=True)`, step 1 of von Lyncker and Thoennessen (2017) ([#12](https://github.com/bbanyuls/club-convergence/pull/12)).
 - `ConvergenceClubs.rename()` gives the clubs meaningful names in every table, plot and report; also `report(club_names=...)` and `--club-names`.
 - `sort_fraction` (Stata's `fr()`), and `ref_col`/`data_cols` ([#1](https://github.com/bbanyuls/club-convergence/pull/1), [#21](https://github.com/bbanyuls/club-convergence/pull/21)).
 

@@ -48,7 +48,7 @@ and all 8 merged classifications are reproduced exactly. The fixture is rebuilt 
   raises an error. This port falls back to White's estimator.
 
 - `merge_divergent(joint_first=True)` adds the first step of the von Lyncker and
-  Thoennissen (2017) procedure: test all divergent units together, and make them a new club
+  Thoennessen (2017) procedure: test all divergent units together, and make them a new club
   if they converge. The R package skips this step, so it is off by default.
 
 Results match version 2.2.6 of the R package. Versions up to 2.2.5 differ in three ways:

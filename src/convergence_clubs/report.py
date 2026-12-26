@@ -610,10 +610,10 @@ def _methods_section(version: str) -> Section:
             Paragraph(
                 "Club convergence: Phillips and Sul (2007, 2009) log t test with HAC standard "
                 "errors (Quadratic Spectral kernel), clustering algorithm and club merging; "
-                "von Lyncker and Thoennissen (2017) for alternative merging rules. "
+                "von Lyncker and Thoennessen (2017) for alternative merging rules. "
                 "Implementation: convergence-clubs " + version + ", a Python port of the R "
                 "package ConvergenceClubs (Sichera and Pizzuto, 2019), validated against it "
-                "and against the Stata package psecta (Du, 2018)."
+                "and against the Stata package psecta (Du, 2017)."
             ),
             Paragraph(
                 "β-convergence: Barro and Sala-i-Martin (1992). σ-convergence: dispersion of "

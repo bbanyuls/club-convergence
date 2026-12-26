@@ -6,7 +6,7 @@
   tests. *Econometrica*, 75(6), 1771-1855.
 - Phillips, P. C. B. and Sul, D. (2009). Economic transition and growth. *Journal of
   Applied Econometrics*, 24(7), 1153-1185.
-- von Lyncker, K. and Thoennissen, R. (2017). Regional club convergence in the EU:
+- von Lyncker, K. and Thoennessen, R. (2017). Regional club convergence in the EU:
   evidence from a panel data analysis. *Empirical Economics*, 52(2), 525-553.
 - Du, K. (2017). Econometric convergence test and club clustering using Stata. *The Stata
   Journal*, 17(4), 882-900 (update: st0503_1, 2019).

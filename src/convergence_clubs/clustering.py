@@ -53,7 +53,7 @@ class _Defaults(NamedTuple):
 CONVENTIONS: dict[str, _Defaults] = {
     # R package ConvergenceClubs 2.2.6
     "R": _Defaults(1 / 3, "fixed", 0.1, 3.0, R_RULES),
-    # Stata package psecta (Du, 2018): kq(0.3) cr(0) incr(0.05) maxcr(50)
+    # Stata package psecta (Du, 2017): kq(0.3) cr(0) incr(0.05) maxcr(50)
     "Stata": _Defaults(0.3, "incremental", 0.05, 50.0, _Rules("half_up", "max_t", True, False)),
 }
 
@@ -187,7 +187,7 @@ def find_clubs(
         sensitive to the last observation.
     convention
         ``"R"`` reproduces the R package ConvergenceClubs 2.2.6 (the default),
-        ``"Stata"`` the Stata package ``psecta`` (Du, 2018). They differ in
+        ``"Stata"`` the Stata package ``psecta`` (Du, 2017). They differ in
         the default ``c*`` procedure and trimming, and in how ``[rT]`` is
         rounded; explicit arguments override the defaults.
     core_rule

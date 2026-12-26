@@ -65,7 +65,7 @@ The package covers the method and the checks an applied analysis needs around it
 
 - the log $t$ test with the two HAC variants (FQSB and AQSB), clustering with a fixed or
   incremental $c^*$, and merging of clubs following @PhillipsSul2009 and
-  @vonLynckerThoennissen2017;
+  @vonLynckerThoennessen2017;
 - `sensitivity`, which re-estimates the clubs over a grid of settings and reports
   co-membership, the adjusted Rand index and a stability score for each unit;
 - `bootstrap`, which gives the confidence in each unit's membership;
