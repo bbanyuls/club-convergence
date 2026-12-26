@@ -43,8 +43,11 @@ jobs:
           python-version: "3.10"
       - run: uv venv
       - run: uv pip install --resolution lowest-direct -e . --group test
-      - name: Installed versions
-        run: uv pip list | grep -iE "^(numpy|pandas|matplotlib|geopandas|plotly) "
+      # Old numpy wheels can be wrong on newer processors, so the log names both.
+      - name: Installed versions and processor
+        run: |
+          uv pip list | grep -iE "^(numpy|pandas|matplotlib|geopandas|plotly) "
+          grep -m1 "model name" /proc/cpuinfo
       - run: .venv/bin/python -m pytest
 
   docs:

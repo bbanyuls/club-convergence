@@ -3,7 +3,7 @@
 # replication materials, run in a clean environment with the package from PyPI.
 # Usage: paper/jss/package_submission.sh OUTPUT_FOLDER   (needs uv, tectonic and zip)
 set -eu
-version=0.2.1
+version=0.2.2
 root=$(cd "$(dirname "$0")/../.." && pwd)
 mkdir -p "$1"
 out=$(cd "$1" && pwd)
